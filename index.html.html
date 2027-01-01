@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030914">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOVA">
+<title>NOVA — Personal AI</title>
+<style>
+:root{--cyan:#59eaff;--blue:#168bff;--deep:#06162a;--muted:#6d9db8;--line:rgba(83,211,255,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#030914;color:#dffaff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
+body{min-height:100svh;background:radial-gradient(ellipse at 50% 43%,#0b2a46 0%,#061426 33%,#030914 72%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{position:relative;width:100%;height:100%;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(15px,3.5vh,32px) 18px 20px;isolation:isolate}
+#app:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.22;background-image:linear-gradient(rgba(67,195,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(67,195,255,.1) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 85%,transparent)}
+header{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.22em;font-size:10px;color:#8dcde2}
+.brand{font-size:20px;letter-spacing:.28em;color:#e5fbff;text-shadow:0 0 15px #1bbcff;font-weight:600}
+.status{display:flex;align-items:center;gap:7px;letter-spacing:.14em}
+.dot{width:6px;height:6px;border-radius:50%;background:#5fffd1;box-shadow:0 0 10px #5fffd1}
+main{width:100%;max-width:560px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.eyebrow{font-size:9px;letter-spacing:.32em;color:#5e9fbd;margin:5px 0 0}
+.reactor-wrap{position:relative;width:min(78vw,360px);height:min(78vw,360px);max-height:42vh;display:grid;place-items:center;margin:8px 0 12px;filter:drop-shadow(0 0 24px rgba(0,177,255,.14))}
+.reactor-wrap:before,.reactor-wrap:after{content:"";position:absolute;border:1px solid rgba(69,210,255,.14);border-radius:50%;inset:7%;box-shadow:0 0 28px rgba(0,176,255,.08),inset 0 0 30px rgba(0,176,255,.05)}
+.reactor-wrap:after{inset:17%;border-style:dashed;opacity:.65;animation:spin 36s linear infinite reverse}
+svg{width:100%;height:100%;overflow:visible}
+.orbit{transform-origin:180px 180px;animation:spin 24s linear infinite}
+.orbit.reverse{animation-direction:reverse;animation-duration:19s}
+.pulse{transform-origin:180px 180px;animation:pulse 3.2s ease-in-out infinite}
+.core{animation:core 3.2s ease-in-out infinite}
+.scan{animation:scan 4.5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}
+@keyframes core{0%,100%{filter:drop-shadow(0 0 8px #1bcaff)}50%{filter:drop-shadow(0 0 22px #36eaff)}}
+@keyframes scan{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+h1{font-size:clamp(24px,6vw,32px);font-weight:300;letter-spacing:.35em;margin:0 0 8px;text-indent:.35em;text-shadow:0 0 18px rgba(66,214,255,.45)}
+#statusText{font-size:10px;letter-spacing:.28em;color:#70c8e7;margin-bottom:18px}
+.panels{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,rgba(10,48,74,.48),rgba(4,17,34,.5));padding:11px 12px;min-height:57px;position:relative;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.panel small{display:block;color:#619bb8;font-size:8px;letter-spacing:.2em;margin-bottom:6px}
+.panel strong{font-size:11px;font-weight:500;letter-spacing:.12em;color:#d9faff}
+.bottom{width:100%;max-width:560px}
+#response{min-height:32px;text-align:center;color:#a8d7e8;font-size:12px;line-height:1.45;margin:8px 0 12px}
+.controls{display:flex;justify-content:center;gap:12px;align-items:center}
+button{border:1px solid rgba(83,220,255,.55);color:#e4fbff;background:linear-gradient(180deg,rgba(12,75,107,.75),rgba(4,26,47,.85));font:inherit;letter-spacing:.16em;font-size:10px;padding:13px 20px;border-radius:3px;box-shadow:0 0 18px rgba(0,174,255,.12);min-width:122px}
+button:active{background:#0e5274;transform:scale(.98)}
+button.secondary{min-width:86px;background:rgba(3,19,34,.8);border-color:rgba(83,220,255,.25);color:#8bc5d9}
+footer{font-size:8px;letter-spacing:.2em;color:#426e87;margin-top:14px;text-align:center}
+.listening .dot{background:#ff6b9b;box-shadow:0 0 12px #ff6b9b}
+.listening .reactor-wrap{filter:drop-shadow(0 0 32px rgba(0,220,255,.35))}
+.listening .core{filter:drop-shadow(0 0 28px #42efff)}
+.thinking .dot{background:#ffc96b;box-shadow:0 0 12px #ffc96b}
+.thinking .orbit{animation-duration:5s}
+@media(min-height:800px){.reactor-wrap{width:min(82vw,390px);height:min(82vw,390px);max-height:44vh}.panels{margin-top:5px}}
+@media(max-height:650px){#app{padding-top:10px}.reactor-wrap{width:min(61vw,270px);height:min(61vw,270px);max-height:34vh}.eyebrow{margin-top:0}.panel{min-height:48px;padding:8px 10px}#response{margin:4px 0 7px}footer{margin-top:8px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand">NOVA</div><div class="status"><span class="dot"></span><span id="topStatus">SYSTEM READY</span></div></header>
+<main>
+<div class="eyebrow">PERSONAL INTELLIGENCE SYSTEM</div>
+<div class="reactor-wrap" aria-label="Réacteur holographique NOVA">
+<svg viewBox="0 0 360 360" role="img" aria-label="Noyau énergétique entouré d'anneaux techniques">
+<defs>
+ <radialGradient id="energy"><stop stop-color="#f2ffff"/><stop offset=".18" stop-color="#a8faff"/><stop offset=".48" stop-color="#20cfff"/><stop offset="1" stop-color="#0872d8" stop-opacity=".08"/></radialGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9fbff"/><stop offset=".25" stop-color="#397c9c"/><stop offset=".55" stop-color="#102b48"/><stop offset=".82" stop-color="#8ceaff"/><stop offset="1" stop-color="#16466d"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g fill="none" stroke="#4bdcff" opacity=".22"><circle cx="180" cy="180" r="168"/><circle cx="180" cy="180" r="150" stroke-dasharray="2 8"/><path d="M180 3V357M3 180H357"/></g>
+<g class="orbit" fill="none" stroke="url(#metal)" stroke-width="5">
+ <ellipse cx="180" cy="180" rx="145" ry="66" transform="rotate(32 180 180)"/>
+ <ellipse cx="180" cy="180" rx="145" ry="66" transform="rotate(-32 180 180)" stroke-width="3"/>
+ <path d="M48 180a132 132 0 0 1 264 0" stroke="#75eaff" stroke-width="2"/>
+ <path d="M180 37l8 13-8 13-8-13zM180 297l8 13-8 13-8-13z" fill="#6eeaff" stroke="none"/>
+</g>
+<g class="orbit reverse" fill="none" stroke="#4edfff" stroke-width="1.5" opacity=".8">
+ <circle cx="180" cy="180" r="112" stroke-dasharray="34 9 5 9"/>
+ <circle cx="180" cy="180" r="97" stroke-dasharray="3 7"/>
+ <path d="M180 61v18m0 202v18M61 180h18m202 0h18"/>
+</g>
+<g fill="none" stroke="#a9f6ff" stroke-width="2" opacity=".8">
+ <path d="M180 25l9 15h-18zM335 180l-15 9v-18zM180 335l-9-15h18zM25 180l15-9v18z"/>
+ <circle cx="76" cy="76" r="4" fill="#69eaff"/><circle cx="284" cy="76" r="4" fill="#69eaff"/><circle cx="284" cy="284" r="4" fill="#69eaff"/><circle cx="76" cy="284" r="4" fill="#69eaff"/>
+</g>
+<g class="pulse">
+ <circle cx="180" cy="180" r="72" fill="url(#energy)" opacity=".22"/>
+ <circle cx="180" cy="180" r="55" fill="none" stroke="#3edfff" stroke-width="2" opacity=".75"/>
+ <circle cx="180" cy="180" r="43" fill="url(#energy)" class="core" filter="url(#glow)"/>
+ <circle cx="180" cy="180" r="27" fill="none" stroke="#e6ffff" stroke-width="1.5" opacity=".85"/>
+ <path d="M180 143l8 15 17 5-12 13 2 18-15-8-15 8 2-18-12-13 17-5z" fill="#cfffff" opacity=".28" stroke="#eaffff"/>
+</g>
+<g class="scan" fill="none" stroke="#bafaff" stroke-width="2" opacity=".8"><path d="M180 82a98 98 0 0 1 98 98" stroke-dasharray="28 190"/></g>
+<g fill="#9cf4ff"><circle cx="115" cy="117" r="2"/><circle cx="246" cy="135" r="2"/><circle cx="128" cy="251" r="2"/><circle cx="236" cy="239" r="2"/></g>
+</svg>
+</div>
+<h1>NOVA</h1><div id="statusText">EN ATTENTE DE COMMANDE</div>
+<div class="panels">
+ <div class="panel"><small>ÉTAT DU SYSTÈME</small><strong id="sysState">OPÉRATIONNEL</strong></div>
+ <div class="panel"><small>INTERFACE VOCALE</small><strong id="voiceState">EN VEILLE</strong></div>
+ <div class="panel"><small>MODE</small><strong id="modeState">ASSISTANTE</strong></div>
+ <div class="panel"><small>CONNEXION IA</small><strong>NON CONNECTÉE</strong></div>
+</div>
+</main>
+<section class="bottom">
+<div id="response">Bonjour. Je suis NOVA. Je suis prête à vous écouter.</div>
+<div class="controls"><button id="listenBtn">ACTIVER NOVA</button><button class="secondary" id="speakBtn">SALUER</button></div>
+<footer>NOVA PERSONAL ASSISTANT · PROTOTYPE V3 · LOCAL INTERFACE</footer>
+</section>
+</div>
+<script>
+const app=document.getElementById('app'), statusText=document.getElementById('statusText'), topStatus=document.getElementById('topStatus');
+const response=document.getElementById('response'), voiceState=document.getElementById('voiceState'), listenBtn=document.getElementById('listenBtn');
+function say(text){response.textContent=text;if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.94;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith('fr')&&/female|audrey|amelie|marie|hortense/i.test(x.name))||voices.find(x=>x.lang.toLowerCase().startsWith('fr'));if(v)u.voice=v;speechSynthesis.speak(u)}}
+function setMode(mode){app.classList.remove('listening','thinking');app.classList.add(mode);if(mode==='listening'){statusText.textContent='JE VOUS ÉCOUTE';topStatus.textContent='VOICE INPUT ACTIVE';voiceState.textContent='ÉCOUTE ACTIVE';listenBtn.textContent='ARRÊTER';}else if(mode==='thinking'){statusText.textContent='ANALYSE EN COURS';topStatus.textContent='PROCESSING';voiceState.textContent='ANALYSE';}else{statusText.textContent='EN ATTENTE DE COMMANDE';topStatus.textContent='SYSTEM READY';voiceState.textContent='EN VEILLE';listenBtn.textContent='ACTIVER NOVA';}}
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='fr-FR';recognition.continuous=false;recognition.interimResults=false;recognition.onresult=e=>{const heard=e.results[0][0].transcript;setMode('thinking');response.textContent='Vous avez dit : « '+heard+' »';setTimeout(()=>{setMode('');say('J’ai bien entendu : '+heard+'. Mon cerveau intelligent sera connecté dans une prochaine version.');},700)};recognition.onerror=()=>{setMode('');response.textContent='Je n’ai pas réussi à accéder au microphone. Vérifiez les autorisations de Safari.'};recognition.onend=()=>{if(listening){listening=false;setMode('')}};}
+listenBtn.addEventListener('click',()=>{if(!recognition){say('La reconnaissance vocale n’est pas prise en charge par ce navigateur. Vous pouvez utiliser le bouton Saluer pour tester ma voix.');return}if(listening){listening=false;recognition.stop();setMode('');return}try{listening=true;setMode('listening');recognition.start()}catch(e){listening=false;setMode('');response.textContent='Le microphone est déjà actif ou indisponible.'}});
+document.getElementById('speakBtn').addEventListener('click',()=>say('Bonjour. Je suis NOVA, votre assistante personnelle. Tous les systèmes visuels sont opérationnels. Je suis à votre écoute.'));
+if('speechSynthesis' in window){speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}
+</script>
+</body>
+</html>
